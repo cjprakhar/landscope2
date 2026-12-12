@@ -16,14 +16,15 @@ LandScope is a full-stack MERN web app for comparing residential localities befo
 
 | Area | What it does |
 |---|---|
-| **Landing page** | Hero, how-it-works, the six parameters, featured localities (live from the API), why compare, call to action, footer |
+| **Landing page** | Photo-led hero ("Find a place that feels right.") with API-backed search, quick insights and featured localities from the API, the six parameters, how it works, a comparison showcase built from real scores, call to action, footer |
 | **Auth** | Register (validation, strong password, duplicate check, bcrypt hash, always `USER` role), login with JWT (7-day expiry), persistent session, automatic logout when the token expires |
 | **Dashboard** | Five summary stats computed from API data (total, average safety, lowest AQI, most affordable, best overall), an overall-score chart, and locality cards with search, 5 filters and 5 sort options |
 | **Locality details** (`/localities/:slug`) | Six parameter cards, a score-breakdown chart, an overall-performance chart, a green-cover chart and a Leaflet map |
-| **Compare** (`/compare`) | Two searchable dropdowns, side-by-side metrics with "Better" highlights, a priority-aware summary (no universal winner), grouped bar and radar charts. The URL can be shared (`?first=whitefield&second=jayanagar`) |
+| **Compare** (`/compare`) | Two searchable dropdowns with photos (Locality A / B), 13 side-by-side metrics with "Better" highlights, a written conclusion generated only from the API's per-metric winners (no universal winner), grouped bar and radar charts. The URL can be shared (`?first=whitefield&second=jayanagar`) |
 | **Map** (`/localities`) | All localities on an OpenStreetMap / Leaflet map, with score-coloured markers, popups with stats and a details link, and a filterable side list |
 | **Favourites** | Add or remove from any card or page. Saved in MongoDB with a unique (user, locality) index and private to each user |
-| **Admin panel** | Stats (users, localities, favourites, most-saved), a searchable locality table, add/edit form with full validation (AQI category derived automatically), delete with confirmation and cascade of favourites, and a users list |
+| **Admin panel** | Overview / Locality Management / User Management / Logout sections; stats (users, localities, favourites, most-saved); a searchable locality table with photos (card layout on phones); an 8-section add/edit form with full validation (AQI category derived automatically), delete with confirmation and cascade of favourites, and a users list |
+| **Navigation** | Sticky top bar (Explore, Compare, Map, Admin for admins), search overlay, saved-count badge, account menu; hamburger menu on phones |
 | **Security** | Helmet, CORS allow-list, rate limiting (auth: 20 requests / 15 min), whitelisted input fields, escaped regex search, `select:false` passwords, admin checks on every admin API, no public admin creation |
 
 ## 3. Technology
@@ -128,7 +129,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 | Variable | Example |
 |---|---|
-| `VITE_API_URL` | `http://localhost:5000/api` (local) or `https://landscope-api.onrender.com/api` (production) |
+| `VITE_API_URL` | `http://localhost:5000/api` (local) or `https://landscope2.onrender.com/api` (production) |
 
 ## 8. Run locally (Windows PowerShell)
 
@@ -258,7 +259,14 @@ Locality data is public to read, so the landing page can show featured localitie
 ## 15. Testing
 
 - `backend/tests/api.test.js` covers 10 groups of checks: the scoring formula, health, registration validation and role, login (valid/invalid/NoSQL-injection), protected routes, list/sort/search/details/compare, user-vs-admin authorisation, favourite persistence/uniqueness/privacy, admin CRUD with validation and cascade, and removing favourites.
-- The UI was also exercised end to end in a headless browser: register, login, logout, dashboard, search, filters, details, map, favourites, compare, admin add/edit/delete, the admin guard, a 404, and responsive layouts at 1440, 1024, 768 and 390 px with no horizontal overflow.
+- The UI was also exercised end to end in a headless browser: register, login, logout, dashboard, search, filters, details, map, favourites, compare, admin add/edit/delete, the admin guard, a 404, and responsive layouts at 1440, 1280, 1024, 768, 390 and 360 px with no horizontal overflow (93 checks).
+
+## Design system and photography
+
+- **Colours** (`frontend/tailwind.config.js`): forest `#174C3C` / deep `#103B30`, ivory background `#F7F7F2`, charcoal text `#202923`, secondary text `#707A72`, sage `#A9BDAE`, gold accent `#C49A52`, borders `#E7E9E4`; semantic success `#27835B`, warning `#D89A36`, danger `#CE5757`, info `#4C83B6`. Chart series use a colour-blind-checked pair (`#1E7F5C` / `#B9822F`, `src/utils/chartColors.js`).
+- **Type:** DM Serif Display (headings), DM Sans (body), Inter (numbers).
+- **Motion:** subtle fades and hover lifts, all disabled under `prefers-reduced-motion`.
+- **Photos:** one licensed Wikimedia Commons photograph per locality in `frontend/public/images/localities/` (WebP, 1280 px and 640 px), mapped by slug in `src/utils/localityImages.js`, lazy-loaded with alt text and an illustrated SVG fallback. Authors, licences and sources are listed in [`CREDITS.md`](frontend/public/images/localities/CREDITS.md). The photos show each area in general, not specific properties.
 
 ## 16. Known limitations
 
