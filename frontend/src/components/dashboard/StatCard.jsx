@@ -1,18 +1,18 @@
 import { Link } from 'react-router-dom';
 
-export default function StatCard({ icon: Icon, label, value, hint, accent = 'bg-navy-50 text-navy-700', to }) {
+export default function StatCard({ icon: Icon, label, value, hint, accent = 'bg-forest-50 text-forest', to }) {
   const body = (
     <>
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-slate-500">{label}</p>
-        <span className={`rounded-xl p-2 ${accent}`}><Icon className="h-[18px] w-[18px]" /></span>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[13px] font-medium text-muted">{label}</p>
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${accent}`}><Icon className="h-[18px] w-[18px]" /></span>
       </div>
-      <p className="mt-3 truncate text-2xl font-extrabold text-navy-900">{value}</p>
-      {hint && <p className="mt-0.5 truncate text-xs text-slate-500">{hint}</p>}
+      <p className="num mt-3 truncate text-[28px] font-semibold leading-none text-ink">{value}</p>
+      {hint && <p className="mt-2 truncate text-xs text-muted">{hint}</p>}
     </>
   );
   return to ? (
-    <Link to={to} className="card block p-5 transition hover:-translate-y-0.5 hover:shadow-lift">{body}</Link>
+    <Link to={to} className="card card-hover block p-5">{body}</Link>
   ) : (
     <div className="card p-5">{body}</div>
   );

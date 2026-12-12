@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { X, Save } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Building2, Droplets, IndianRupee, MapPin, Save, ShieldCheck, TrainFront, Trees, Wind, X } from 'lucide-react';
 import { Badge, Spinner } from '../common/ui';
 import { aqiCategory, aqiTone } from '../../utils/scoring';
 
@@ -117,63 +118,75 @@ export default function LocalityForm({ open, locality, onClose, onSubmit }) {
     }
   };
 
-  const input = (k, label, props = {}) => (
+  const input = (k, label, props = {}, hint) => (
     <div>
       <label htmlFor={`f-${k}`} className="label">{label}</label>
-      <input id={`f-${k}`} className={`input ${errors[k] ? 'border-red-400' : ''}`} value={form[k]} onChange={set(k)} aria-invalid={!!errors[k]} {...props} />
-      {errors[k] && <p className="field-error">{errors[k]}</p>}
+      <input id={`f-${k}`} className={`input ${errors[k] ? '!border-danger' : ''}`} value={form[k]} onChange={set(k)} aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `f-${k}-error` : undefined} {...props} />
+      {errors[k] ? <p id={`f-${k}-error`} className="field-error">{errors[k]}</p> : hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </div>
   );
-  const numIn = (k, label, step = '1') => input(k, label, { type: 'number', inputMode: 'decimal', step });
-  const Group = ({ title, children, cols = 'sm:grid-cols-2' }) => (
-    <fieldset className="rounded-xl border border-slate-200 p-4">
-      <legend className="px-1 text-sm font-semibold text-navy-900">{title}</legend>
-      <div className={`grid gap-4 ${cols}`}>{children}</div>
+  const numIn = (k, label, step = '1', hint) => input(k, label, { type: 'number', inputMode: 'decimal', step }, hint);
+  const toggle = (k, label) => (
+    <label className="flex cursor-pointer items-center justify-between gap-3 rounded-[10px] border border-line bg-white px-3.5 py-3 text-sm font-medium text-ink">
+      {label}
+      <input type="checkbox" className="h-4 w-4 rounded accent-forest" checked={form[k]} onChange={set(k)} />
+    </label>
+  );
+  // Called as a function (not <Group/>) so inputs keep focus across re-renders.
+  const Group = ({ n, title, icon: Icon, children, cols = 'sm:grid-cols-2' }) => (
+    <fieldset className="rounded-card border border-line bg-canvas/60 p-4 sm:p-5">
+      <legend className="flex items-center gap-2 px-1 text-sm font-semibold text-ink">
+        <span className="num flex h-6 w-6 items-center justify-center rounded-full bg-forest text-[11px] text-white">{n}</span>
+        <Icon className="h-4 w-4 text-muted" /> {title}
+      </legend>
+      <div className={`mt-2 grid gap-4 ${cols}`}>{children}</div>
     </fieldset>
   );
   const aqiNum = Number(form.aqi);
   const aqiValid = form.aqi !== '' && Number.isFinite(aqiNum) && aqiNum >= 0 && aqiNum <= 500;
 
-  return (
-    <div className="fixed inset-0 z-[800] flex items-end justify-center bg-navy-950/50 sm:items-center sm:p-4">
-      <form onSubmit={submit} noValidate role="dialog" aria-modal="true" aria-labelledby="form-title" className="flex max-h-[95vh] w-full max-w-3xl flex-col rounded-t-2xl bg-white shadow-lift sm:rounded-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <h2 id="form-title" className="text-lg font-bold">{locality ? `Edit ${locality.name}` : 'Add locality'}</h2>
-          <button type="button" onClick={onClose} disabled={busy} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label="Close">
+  // Portalled to <body> so the overlay covers the whole viewport (see ConfirmDialog).
+  return createPortal(
+    <div className="fixed inset-0 z-[800] flex items-end justify-center bg-forest-deep/50 backdrop-blur-[2px] sm:items-center sm:p-4">
+      <form onSubmit={submit} noValidate role="dialog" aria-modal="true" aria-labelledby="form-title" className="flex max-h-[95vh] w-full max-w-3xl flex-col rounded-t-[18px] bg-white shadow-pop animate-fade-up sm:rounded-[18px]">
+        <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
+          <div>
+            <p className="eyebrow">{locality ? 'Edit locality' : 'New locality'}</p>
+            <h2 id="form-title" className="mt-1 font-display text-2xl text-ink">{locality ? locality.name : 'Add a locality'}</h2>
+          </div>
+          <button type="button" onClick={onClose} disabled={busy} className="btn-icon h-9 w-9" aria-label="Close">
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-          {serverError && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{serverError}</p>}
+        <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
+          {serverError && <p className="rounded-[10px] bg-danger-bg px-4 py-3 text-sm text-danger-ink" role="alert">{serverError}</p>}
 
-          {Group({ title: 'Basic information', cols: 'sm:grid-cols-2 lg:grid-cols-3', children: (
+          {Group({ n: 1, title: 'Basic information', icon: Building2, cols: 'sm:grid-cols-3', children: (
             <>
               {input('name', 'Locality name', { maxLength: 80 })}
               {input('city', 'City', { maxLength: 60 })}
               {input('state', 'State', { maxLength: 60 })}
-              {numIn('latitude', 'Latitude', 'any')}
-              {numIn('longitude', 'Longitude', 'any')}
             </>
           ) })}
 
-          <div className="grid gap-4 md:grid-cols-2">
-            {Group({ title: 'Air quality', cols: '', children: (
+          <div className="grid gap-5 md:grid-cols-2">
+            {Group({ n: 2, title: 'Air quality', icon: Wind, cols: '', children: (
               <>
                 {numIn('aqi', 'AQI (0–500)')}
-                <p className="text-sm text-slate-500">
-                  Category (derived): {aqiValid ? <Badge tone={aqiTone(aqiNum)}>{aqiCategory(aqiNum)}</Badge> : '—'}
+                <p className="flex items-center gap-2 text-sm text-muted">
+                  Category: {aqiValid ? <Badge tone={aqiTone(aqiNum)}>{aqiCategory(aqiNum)}</Badge> : '—'}
                 </p>
               </>
             ) })}
-            {Group({ title: 'Waterlogging', cols: '', children: (
+            {Group({ n: 3, title: 'Waterlogging', icon: Droplets, cols: '', children: (
               <>
                 <div>
                   <label htmlFor="f-risk" className="label">Risk level</label>
                   <select id="f-risk" className="input" value={form.risk} onChange={set('risk')}>
-                    <option value="LOW">LOW</option>
-                    <option value="MODERATE">MODERATE</option>
-                    <option value="HIGH">HIGH</option>
+                    <option value="LOW">Low</option>
+                    <option value="MODERATE">Moderate</option>
+                    <option value="HIGH">High</option>
                   </select>
                 </div>
                 {numIn('historicalReports', 'Historical report count')}
@@ -181,9 +194,9 @@ export default function LocalityForm({ open, locality, onClose, onSubmit }) {
             ) })}
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            {Group({ title: 'Safety', cols: '', children: numIn('safety', 'Safety score (0–100)') })}
-            {Group({ title: 'Property', cols: '', children: (
+          <div className="grid gap-5 md:grid-cols-2">
+            {Group({ n: 4, title: 'Safety', icon: ShieldCheck, cols: '', children: numIn('safety', 'Safety score (0–100)', '1', 'Higher means safer.') })}
+            {Group({ n: 5, title: 'Property', icon: IndianRupee, cols: '', children: (
               <>
                 {numIn('pricePerSqFt', 'Price per sq. ft. (₹)', 'any')}
                 {numIn('averageMonthlyRent', 'Average monthly rent (₹)', 'any')}
@@ -191,35 +204,40 @@ export default function LocalityForm({ open, locality, onClose, onSubmit }) {
             ) })}
           </div>
 
-          {Group({ title: 'Connectivity', cols: 'sm:grid-cols-2 lg:grid-cols-3', children: (
+          {Group({ n: 6, title: 'Connectivity', icon: TrainFront, cols: 'sm:grid-cols-3', children: (
             <>
               {numIn('connectivity', 'Connectivity score (0–100)')}
               {numIn('nearbyHospitals', 'Nearby hospitals')}
               {numIn('nearbySchools', 'Nearby schools')}
-              <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
-                <input type="checkbox" className="h-4 w-4 rounded accent-teal-600" checked={form.metroAvailable} onChange={set('metroAvailable')} /> Metro available
-              </label>
-              <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
-                <input type="checkbox" className="h-4 w-4 rounded accent-teal-600" checked={form.busAvailable} onChange={set('busAvailable')} /> Bus available
-              </label>
+              {toggle('metroAvailable', 'Metro available')}
+              {toggle('busAvailable', 'Bus available')}
             </>
           ) })}
 
-          {Group({ title: 'Green spaces', children: (
-            <>
-              {numIn('nearbyParks', 'Nearby parks')}
-              {numIn('greenCoverPercent', 'Green cover (%)', 'any')}
-            </>
-          ) })}
+          <div className="grid gap-5 md:grid-cols-2">
+            {Group({ n: 7, title: 'Green spaces', icon: Trees, cols: '', children: (
+              <>
+                {numIn('nearbyParks', 'Nearby parks')}
+                {numIn('greenCoverPercent', 'Green cover (%)', 'any')}
+              </>
+            ) })}
+            {Group({ n: 8, title: 'Coordinates', icon: MapPin, cols: '', children: (
+              <>
+                {numIn('latitude', 'Latitude', 'any', 'Decimal degrees, e.g. 12.9716')}
+                {numIn('longitude', 'Longitude', 'any', 'Decimal degrees, e.g. 77.5946')}
+              </>
+            ) })}
+          </div>
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-4">
-          <button type="button" className="btn-outline" onClick={onClose} disabled={busy}>Cancel</button>
-          <button type="submit" className="btn-accent" disabled={busy}>
+        <div className="flex flex-col-reverse gap-2 border-t border-line px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+          <button type="button" className="btn-secondary" onClick={onClose} disabled={busy}>Cancel</button>
+          <button type="submit" className="btn-primary" disabled={busy}>
             {busy ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" />} {locality ? 'Save changes' : 'Add locality'}
           </button>
         </div>
       </form>
-    </div>
+    </div>,
+    document.body
   );
 }

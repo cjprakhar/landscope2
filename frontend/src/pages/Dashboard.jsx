@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Building2, ShieldCheck, Wind, IndianRupee, Trophy, Map as MapIcon } from 'lucide-react';
-import StatCard, { StatCardSkeleton } from '../components/dashboard/StatCard';
+import { Map as MapIcon, GitCompareArrows } from 'lucide-react';
 import LocalityExplorer from '../components/locality/LocalityExplorer';
 import { RankingChart } from '../components/charts/Charts';
 import { ErrorState, InfoTip, SampleDataNote, SectionHeader } from '../components/common/ui';
+import { PageContainer } from '../components/layout/AppLayout';
 import { useAuth } from '../context/AuthContext';
 import { localityService } from '../services/api';
 import useAsync from '../hooks/useAsync';
@@ -24,61 +24,72 @@ function summarize(list) {
   };
 }
 
+function Metric({ label, value, sub, to, className = '' }) {
+  const body = (
+    <>
+      <p className="text-[11px] uppercase tracking-[0.14em] text-muted">{label}</p>
+      <p className="mt-2 break-words font-display text-[22px] leading-tight text-ink sm:text-[26px]">{value}</p>
+      <p className="num mt-0.5 truncate text-xs text-muted">{sub}</p>
+    </>
+  );
+  return to ? <Link to={to} className={`block bg-white px-4 py-5 transition hover:bg-forest-50 sm:px-5 ${className}`}>{body}</Link> : <div className={`bg-white px-4 py-5 sm:px-5 ${className}`}>{body}</div>;
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
   const { data, loading, error, reload } = useAsync(() => localityService.list(), []);
   const s = useMemo(() => summarize(data), [data]);
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <PageContainer>
+      <header className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="text-sm font-medium text-teal-700">Dashboard</p>
-          <h1 className="text-2xl font-extrabold sm:text-3xl">Hello, {user.name.split(' ')[0]}</h1>
-          <p className="mt-1 text-slate-500">Here&apos;s how Bengaluru&apos;s localities compare in the current dataset.</p>
+          <p className="eyebrow">Welcome back, {user.name.split(' ')[0]}</p>
+          <h1 className="display mt-3 text-5xl sm:text-6xl">Explore Bengaluru.</h1>
+          <p className="mt-3 text-[17px] text-muted">Understand the places you could call home.</p>
         </div>
         <div className="flex gap-2">
-          <Link to="/localities" className="btn-outline"><MapIcon className="h-4 w-4" /> Map view</Link>
-          <Link to="/compare" className="btn-primary">Compare localities</Link>
+          <Link to="/localities" className="btn-secondary"><MapIcon className="h-4 w-4" /> Map view</Link>
+          <Link to="/compare" className="btn-primary"><GitCompareArrows className="h-4 w-4" /> Compare</Link>
         </div>
-      </div>
-
-      <SampleDataNote />
+      </header>
 
       {error ? (
-        <ErrorState message={error.message} onRetry={reload} />
+        <div className="mt-8"><ErrorState message={error.message} onRetry={reload} /></div>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-            {loading || !s ? (
-              Array.from({ length: 5 }, (_, i) => <StatCardSkeleton key={i} />)
-            ) : (
-              <>
-                <StatCard icon={Building2} label="Total localities" value={s.total} hint="In the current dataset" />
-                <StatCard icon={ShieldCheck} label="Average safety" value={`${s.avgSafety}/100`} hint="Across all localities" accent="bg-emerald-50 text-emerald-600" />
-                <StatCard icon={Wind} label="Lowest AQI" value={s.cleanest.name} hint={`AQI ${s.cleanest.airQuality.aqi}`} accent="bg-sky-50 text-sky-600" to={`/localities/${s.cleanest.slug}`} />
-                <StatCard icon={IndianRupee} label="Most affordable" value={s.cheapest.name} hint={`${formatINR(s.cheapest.property.pricePerSqFt)} / sq. ft.`} accent="bg-amber-50 text-amber-600" to={`/localities/${s.cheapest.slug}`} />
-                <StatCard icon={Trophy} label="Best overall" value={s.best.name} hint={`Score ${s.best.scores.overall}/100`} accent="bg-teal-50 text-teal-600" to={`/localities/${s.best.slug}`} />
-              </>
-            )}
-          </div>
+          <section aria-label="Summary statistics" className="mt-8">
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line lg:grid-cols-5">
+              {loading || !s ? (
+                Array.from({ length: 5 }, (_, i) => <div key={i} className="bg-white px-5 py-5"><div className="skeleton h-3 w-20" /><div className="skeleton mt-3 h-7 w-28" /></div>)
+              ) : (
+                <>
+                  <Metric label="Neighbourhoods" value={s.total} sub="in the current dataset" />
+                  <Metric label="Average safety" value={`${s.avgSafety}/100`} sub="across all localities" />
+                  <Metric label="Lowest AQI" value={s.cleanest.name} sub={`AQI ${s.cleanest.airQuality.aqi}`} to={`/localities/${s.cleanest.slug}`} />
+                  <Metric label="Most affordable" value={s.cheapest.name} sub={`${formatINR(s.cheapest.property.pricePerSqFt)} / sq. ft.`} to={`/localities/${s.cheapest.slug}`} />
+                  <Metric label="Highest score" value={s.best.name} sub={`${s.best.scores.overall} / 100 overall`} to={`/localities/${s.best.slug}`} className="col-span-2 lg:col-span-1" />
+                </>
+              )}
+            </div>
+            <SampleDataNote className="mt-3" />
+          </section>
+
+          <section className="mt-10" aria-label="All neighbourhoods">
+            <LocalityExplorer localities={data} loading={loading} />
+          </section>
 
           {data?.length > 0 && (
-            <section className="card p-5">
+            <section className="card mt-10 p-5 sm:p-6">
               <SectionHeader
-                title={<span className="flex items-center gap-2">Overall locality scores <InfoTip text={SCORE_DISCLAIMER} /></span>}
-                subtitle="Weighted: air 20%, safety 20%, waterlogging, affordability, connectivity and green spaces 15% each"
+                title={<span className="flex items-center gap-1.5">Overall scores at a glance <InfoTip text={SCORE_DISCLAIMER} /></span>}
+                subtitle="Weighted: air 20%, safety 20%; waterlogging, affordability, connectivity and green spaces 15% each."
               />
               <RankingChart localities={data} value={(l) => l.scores.overall} name="Overall score" suffix="/100" />
             </section>
           )}
-
-          <section>
-            <SectionHeader title="All localities" subtitle="Search, filter and sort. Click a card for full details." />
-            <LocalityExplorer localities={data} loading={loading} />
-          </section>
         </>
       )}
-    </div>
+    </PageContainer>
   );
 }

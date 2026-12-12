@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, Check, UserPlus } from 'lucide-react';
-import AuthShell from '../components/layout/AuthShell';
+import { AlertCircle, Check, Circle, UserPlus } from 'lucide-react';
+import AuthShell, { PasswordInput } from '../components/layout/AuthShell';
 import { Spinner } from '../components/common/ui';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/common/Toast';
 
 const RULES = [
-  { test: (p) => p.length >= 8, label: 'At least 8 characters' },
-  { test: (p) => /[A-Za-z]/.test(p), label: 'Contains a letter' },
-  { test: (p) => /\d/.test(p), label: 'Contains a number' },
+  { test: (p) => p.length >= 8, label: '8+ characters' },
+  { test: (p) => /[A-Za-z]/.test(p), label: 'A letter' },
+  { test: (p) => /\d/.test(p), label: 'A number' },
 ];
 
 export default function Register() {
@@ -49,43 +49,59 @@ export default function Register() {
     }
   };
 
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const field = (id, label, type, autoComplete) => (
-    <div>
-      <label htmlFor={id} className="label">{label}</label>
-      <input id={id} type={type} autoComplete={autoComplete} className="input" value={form[id]} onChange={set(id)} aria-invalid={!!errors[id]} />
-      {errors[id] && <p className="field-error">{errors[id]}</p>}
-    </div>
-  );
+  const set = (k) => (e) => {
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+    if (errors[k]) setErrors((x) => ({ ...x, [k]: undefined }));
+  };
+  const describe = (id) => (errors[id] ? `${id}-error` : undefined);
+  const err = (id) => errors[id] && <p id={`${id}-error`} className="field-error">{errors[id]}</p>;
 
   return (
     <AuthShell
-      title="Create your account"
-      subtitle="Save favourites and compare localities side by side."
-      footer={<>Already have an account? <Link to="/login" className="font-semibold text-teal-700 hover:underline">Log in</Link></>}
+      photo="jayanagar"
+      title="Create your account."
+      subtitle="Save neighbourhoods and compare them side by side."
+      footer={<>Already have an account? <Link to="/login" className="font-semibold text-forest underline-offset-4 hover:underline">Log in</Link></>}
     >
       {serverError && (
-        <p className="mb-4 flex items-center gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+        <p className="mb-5 flex items-center gap-2 rounded-[10px] bg-danger-bg px-4 py-3 text-sm text-danger-ink" role="alert">
           <AlertCircle className="h-4 w-4 shrink-0" /> {serverError}
         </p>
       )}
-      <form onSubmit={submit} noValidate className="space-y-4">
-        {field('name', 'Full name', 'text', 'name')}
-        {field('email', 'Email', 'email', 'email')}
-        {field('password', 'Password', 'password', 'new-password')}
-        <ul className="grid grid-cols-1 gap-1 text-xs sm:grid-cols-3">
-          {RULES.map((r) => {
-            const ok = r.test(form.password);
-            return (
-              <li key={r.label} className={`flex items-center gap-1 ${ok ? 'text-emerald-600' : 'text-slate-400'}`}>
-                <Check className="h-3.5 w-3.5" /> {r.label}
-              </li>
-            );
-          })}
-        </ul>
-        {field('confirmPassword', 'Confirm password', 'password', 'new-password')}
+      <form onSubmit={submit} noValidate className="space-y-5">
+        <div>
+          <label htmlFor="name" className="label">Full name</label>
+          <input id="name" type="text" autoComplete="name" className="input" value={form.name} onChange={set('name')} aria-invalid={!!errors.name} aria-describedby={describe('name')} />
+          {err('name')}
+        </div>
+        <div>
+          <label htmlFor="email" className="label">Email</label>
+          <input id="email" type="email" autoComplete="email" placeholder="you@example.com" className="input" value={form.email} onChange={set('email')} aria-invalid={!!errors.email} aria-describedby={describe('email')} />
+          {err('email')}
+        </div>
+        <div>
+          <label htmlFor="password" className="label">Password</label>
+          <PasswordInput id="password" autoComplete="new-password" value={form.password} onChange={set('password')} invalid={!!errors.password} aria-describedby={['password-rules', describe('password')].filter(Boolean).join(' ')} />
+          <ul id="password-rules" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-label="Password requirements">
+            {RULES.map((r) => {
+              const ok = r.test(form.password);
+              const Icon = ok ? Check : Circle;
+              return (
+                <li key={r.label} className={`flex items-center gap-1.5 transition-colors ${ok ? 'text-success' : 'text-muted'}`}>
+                  <Icon className={ok ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5'} /> {r.label}
+                </li>
+              );
+            })}
+          </ul>
+          {err('password')}
+        </div>
+        <div>
+          <label htmlFor="confirmPassword" className="label">Confirm password</label>
+          <PasswordInput id="confirmPassword" autoComplete="new-password" value={form.confirmPassword} onChange={set('confirmPassword')} invalid={!!errors.confirmPassword} aria-describedby={describe('confirmPassword')} />
+          {err('confirmPassword')}
+        </div>
         <button type="submit" className="btn-primary w-full py-3" disabled={busy}>
-          {busy ? <Spinner className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />} Create account
+          {busy ? <Spinner className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />} {busy ? 'Creating account…' : 'Create account'}
         </button>
       </form>
     </AuthShell>

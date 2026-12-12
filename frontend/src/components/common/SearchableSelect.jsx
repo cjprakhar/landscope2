@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, MapPin, Search } from 'lucide-react';
+import { Check, ChevronDown, Search } from 'lucide-react';
+import { localityImage } from '../../utils/localityImages';
 
 /**
- * Accessible searchable dropdown (combobox) for picking a locality.
- * options: [{ value, label, sublabel, disabled }]
+ * Accessible searchable dropdown for picking a locality.
+ * options: [{ value (slug), label, sublabel, disabled }]
  */
-export default function SearchableSelect({ id, label, options, value, onChange, placeholder = 'Select…', accent = '#2d5fa8' }) {
+export default function SearchableSelect({ id, label, options, value, onChange, placeholder = 'Select…', accent = '#1E7F5C' }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
@@ -53,29 +54,32 @@ export default function SearchableSelect({ id, label, options, value, onChange, 
     }
   };
 
+  const thumb = (slug) => localityImage(slug).src.replace('.webp', '-sm.webp');
+
   return (
     <div ref={rootRef} className="relative">
-      {label && <label htmlFor={id} className="label">{label}</label>}
+      {label && <label htmlFor={id} className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted"><span className="h-2 w-2 rounded-full" style={{ background: accent }} />{label}</label>}
       <button
         id={id}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => (open ? setOpen(false) : openMenu())}
-        className="input flex items-center gap-2 text-left"
-        style={{ borderLeft: `4px solid ${accent}` }}
+        className="flex min-h-[56px] w-full items-center gap-3 rounded-card border border-line bg-white px-3 py-2 text-left transition hover:border-sage focus:outline-none focus-visible:ring-2 focus-visible:ring-forest"
       >
-        <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
-        <span className={`flex-1 truncate ${selected ? 'font-medium text-slate-900' : 'text-slate-400'}`}>
-          {selected ? selected.label : placeholder}
-        </span>
-        <ChevronDown className={`h-4 w-4 shrink-0 text-slate-400 transition ${open ? 'rotate-180' : ''}`} />
+        {selected ? (
+          <img src={thumb(selected.value)} alt="" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} className="h-10 w-14 shrink-0 rounded-md bg-sage-light object-cover" />
+        ) : (
+          <span className="flex h-10 w-14 shrink-0 items-center justify-center rounded-md border border-dashed border-sage text-muted"><Search className="h-4 w-4" /></span>
+        )}
+        <span className={`flex-1 truncate ${selected ? 'font-semibold text-ink' : 'text-muted'}`}>{selected ? selected.label : placeholder}</span>
+        <ChevronDown className={`h-4 w-4 shrink-0 text-muted transition ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (
-        <div className="absolute z-40 mt-2 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lift">
-          <div className="flex items-center gap-2 border-b border-slate-100 px-3">
-            <Search className="h-4 w-4 text-slate-400" />
+        <div className="absolute z-40 mt-2 w-full animate-fade-in overflow-hidden rounded-card border border-line bg-white shadow-pop">
+          <div className="flex items-center gap-2 border-b border-line px-3">
+            <Search className="h-4 w-4 text-muted" />
             <input
               ref={inputRef}
               value={query}
@@ -85,15 +89,15 @@ export default function SearchableSelect({ id, label, options, value, onChange, 
               }}
               onKeyDown={onKeyDown}
               placeholder="Search localities…"
-              className="w-full py-2.5 text-sm outline-none"
+              className="w-full py-3 text-sm outline-none"
               role="combobox"
               aria-expanded="true"
               aria-controls={`${id}-list`}
               aria-autocomplete="list"
             />
           </div>
-          <ul id={`${id}-list`} role="listbox" className="max-h-64 overflow-y-auto py-1">
-            {filtered.length === 0 && <li className="px-4 py-3 text-sm text-slate-500">No localities match “{query}”.</li>}
+          <ul id={`${id}-list`} role="listbox" className="max-h-72 overflow-y-auto py-1">
+            {filtered.length === 0 && <li className="px-4 py-3 text-sm text-muted">No localities match “{query}”.</li>}
             {filtered.map((o, i) => (
               <li
                 key={o.value}
@@ -102,15 +106,15 @@ export default function SearchableSelect({ id, label, options, value, onChange, 
                 aria-disabled={o.disabled}
                 onMouseEnter={() => setActive(i)}
                 onClick={() => choose(o)}
-                className={`flex cursor-pointer items-center gap-2 px-4 py-2.5 text-sm ${
-                  o.disabled ? 'cursor-not-allowed opacity-40' : i === active ? 'bg-slate-50' : ''
-                }`}
+                className={`flex cursor-pointer items-center gap-3 px-3 py-2 text-sm ${o.disabled ? 'cursor-not-allowed opacity-40' : i === active ? 'bg-forest-50' : ''}`}
               >
+                <img src={thumb(o.value)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} className="h-8 w-11 shrink-0 rounded bg-sage-light object-cover" />
                 <span className="flex-1">
-                  <span className="font-medium text-slate-800">{o.label}</span>
-                  {o.sublabel && <span className="ml-2 text-xs text-slate-400">{o.sublabel}</span>}
+                  <span className="font-medium text-ink">{o.label}</span>
+                  {o.sublabel && <span className="ml-2 text-xs text-muted">{o.sublabel}</span>}
+                  {o.disabled && <span className="ml-2 text-xs text-muted">(selected on other side)</span>}
                 </span>
-                {o.value === value && <Check className="h-4 w-4 text-teal-600" />}
+                {o.value === value && <Check className="h-4 w-4 text-forest" />}
               </li>
             ))}
           </ul>

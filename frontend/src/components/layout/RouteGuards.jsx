@@ -1,4 +1,4 @@
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { PageLoader } from '../common/ui';
@@ -16,10 +16,15 @@ export function AdminRoute() {
   if (loading) return <PageLoader />;
   if (!isAdmin) {
     return (
-      <div className="card mx-auto mt-10 max-w-lg p-8 text-center">
-        <ShieldAlert className="mx-auto h-10 w-10 text-red-500" />
-        <h1 className="mt-4 text-xl font-bold">Admin access required</h1>
-        <p className="mt-2 text-sm text-slate-500">Your account does not have permission to view this page.</p>
+      <div className="page py-16">
+        <div className="card mx-auto max-w-lg p-8 text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-danger-bg text-danger">
+            <ShieldAlert className="h-7 w-7" />
+          </span>
+          <h1 className="display mt-5 text-3xl">Admin access required.</h1>
+          <p className="mt-2 text-sm text-muted">Your account does not have permission to view this page.</p>
+          <Link to="/dashboard" className="btn-primary mt-6">Back to Explore</Link>
+        </div>
       </div>
     );
   }

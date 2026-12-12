@@ -28,13 +28,15 @@ export default function App() {
           <FavoritesProvider>
             <Suspense fallback={<PageLoader />}>
               <Routes>
-                <Route path="/" element={<Landing />} />
+                {/* Auth pages use their own split-screen layout. */}
                 <Route element={<GuestRoute />}>
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />
                 </Route>
-                <Route element={<ProtectedRoute />}>
-                  <Route element={<AppLayout />}>
+                {/* Everything else shares the top navigation and footer. */}
+                <Route element={<AppLayout />}>
+                  <Route path="/" element={<Landing />} />
+                  <Route element={<ProtectedRoute />}>
                     <Route path="/dashboard" element={<Dashboard />} />
                     <Route path="/localities" element={<Explore />} />
                     <Route path="/localities/:slug" element={<LocalityDetails />} />
@@ -45,8 +47,8 @@ export default function App() {
                       <Route path="/admin" element={<AdminDashboard />} />
                     </Route>
                   </Route>
+                  <Route path="*" element={<NotFound />} />
                 </Route>
-                <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
           </FavoritesProvider>

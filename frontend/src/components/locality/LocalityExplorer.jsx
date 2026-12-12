@@ -67,63 +67,76 @@ export default function LocalityExplorer({ localities, loading }) {
     setLastUrlQ('');
     setParams({}, { replace: true });
   };
+  const dirty = Boolean(q) || filter.key !== 'all' || sort.key !== 'overall';
 
   return (
     <div>
-      <div className="card mb-5 flex flex-col gap-3 p-3 sm:p-4 lg:flex-row lg:items-center">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search by locality name…"
-            className="input pl-9 pr-9"
-            aria-label="Search by locality name"
-          />
-          {q && (
-            <button onClick={() => setQ('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="Clear search">
-              <X className="h-4 w-4" />
+      <div className="card mb-4 p-3 sm:p-4">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Filter by neighbourhood name…"
+              className="input pl-10 pr-9"
+              aria-label="Search by locality name"
+            />
+            {q && (
+              <button onClick={() => setQ('')} className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted hover:text-ink" aria-label="Clear search">
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <label htmlFor="sort" className="flex shrink-0 items-center gap-1.5 text-sm text-muted">
+              <SlidersHorizontal className="h-4 w-4" /> Sort
+            </label>
+            <select id="sort" value={sort.key} onChange={(e) => update('sort', e.target.value, 'overall')} className="input md:w-56">
+              {SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="mt-3 flex items-center gap-3 border-t border-line pt-3">
+          <div className="-mx-1 flex flex-1 gap-2 overflow-x-auto px-1 pb-0.5" role="group" aria-label="Filters">
+            {FILTERS.map((f) => {
+              const on = filter.key === f.key;
+              return (
+                <button
+                  key={f.key}
+                  onClick={() => update('filter', f.key, 'all')}
+                  aria-pressed={on}
+                  className={`chip ${on ? 'border-forest bg-forest text-white' : 'border-line bg-white text-muted hover:border-sage hover:text-ink'}`}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
+          </div>
+          {dirty && (
+            <button onClick={reset} className="btn-text shrink-0 text-sm">
+              <X className="h-4 w-4" /> Clear all
             </button>
           )}
         </div>
-        <div className="flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4 shrink-0 text-slate-400" />
-          <label htmlFor="sort" className="sr-only">Sort by</label>
-          <select id="sort" value={sort.key} onChange={(e) => update('sort', e.target.value, 'overall')} className="input py-2.5 lg:w-52">
-            {SORTS.map((s) => <option key={s.key} value={s.key}>Sort: {s.label}</option>)}
-          </select>
-        </div>
-      </div>
-
-      <div className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filters">
-        {FILTERS.map((f) => (
-          <button
-            key={f.key}
-            onClick={() => update('filter', f.key, 'all')}
-            aria-pressed={filter.key === f.key}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${
-              filter.key === f.key ? 'bg-navy-900 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-            }`}
-          >
-            {f.label}
-          </button>
-        ))}
       </div>
 
       {loading ? (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => <LocalityCardSkeleton key={i} />)}
         </div>
       ) : visible.length === 0 ? (
         <EmptyState
-          title="No localities match"
-          message={q ? `Nothing matched “${q}” with the current filter.` : "Try a different filter."}
-          action={<button className="btn-outline" onClick={reset}>Clear search & filters</button>}
+          title="No neighbourhoods match"
+          message={q ? `Nothing matched “${q}” with the current filter.` : 'No localities meet this filter. Try another one.'}
+          action={<button className="btn-secondary" onClick={reset}>Clear search & filters</button>}
         />
       ) : (
         <>
-          <p className="mb-3 text-sm text-slate-500">Showing {visible.length} of {localities.length} localities</p>
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <p className="mb-4 text-sm text-muted" aria-live="polite">
+            Showing <span className="num font-semibold text-ink">{visible.length}</span> of <span className="num">{localities.length}</span> neighbourhoods
+          </p>
+          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {visible.map((l) => <LocalityCard key={l._id} locality={l} />)}
           </div>
         </>

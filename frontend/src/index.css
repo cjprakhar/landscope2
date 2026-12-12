@@ -3,27 +3,61 @@
 @tailwind utilities;
 
 @layer base {
-  html { -webkit-tap-highlight-color: transparent; }
-  body { @apply bg-slate-50 text-slate-800 antialiased; font-feature-settings: 'cv11', 'ss01'; }
-  h1, h2, h3, h4 { @apply text-navy-900 tracking-tight; }
+  html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+  body { @apply bg-canvas font-sans text-ink antialiased; }
+  h1, h2, h3, h4 { @apply text-ink; letter-spacing: -0.01em; }
+  ::selection { background: #dce7df; }
+  :focus-visible { outline: 2px solid #174c3c; outline-offset: 2px; }
 }
 
 @layer components {
-  .card { @apply rounded-2xl border border-slate-200/80 bg-white shadow-card; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60; }
-  .btn-primary { @apply btn bg-navy-900 text-white hover:bg-navy-800; }
-  .btn-accent { @apply btn bg-teal-600 text-white hover:bg-teal-700; }
-  .btn-outline { @apply btn border border-slate-300 bg-white text-navy-900 hover:border-slate-400 hover:bg-slate-50; }
-  .btn-ghost { @apply btn text-slate-600 hover:bg-slate-100 hover:text-navy-900; }
-  .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
-  .input { @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-teal-500 focus:outline-none focus:ring-4 focus:ring-teal-500/15; }
-  .label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
-  .field-error { @apply mt-1 text-xs font-medium text-red-600; }
-  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset; }
-  .skeleton { @apply animate-pulse rounded-lg bg-slate-200/70; }
+  /* Surfaces */
+  .card { @apply rounded-card border border-line bg-white; }
+  .card-hover { @apply transition duration-200 hover:border-sage hover:shadow-lift; }
+  .page { @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8; }
+
+  /* Typography helpers */
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.14em] text-forest; }
+  .display { @apply font-display font-normal leading-[1.05] tracking-tight text-ink; }
+  .num { @apply font-num tabular-nums; }
+
+  /* Buttons */
+  .btn { @apply inline-flex min-h-[42px] items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 text-sm font-semibold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55 disabled:active:translate-y-0; }
+  .btn-primary { @apply btn bg-forest text-white hover:bg-forest-deep; }
+  .btn-secondary { @apply btn border border-line bg-white text-ink hover:border-sage hover:bg-forest-50; }
+  .btn-text { @apply btn min-h-0 px-2 py-1.5 text-forest hover:bg-forest-50; }
+  .btn-danger { @apply btn bg-danger text-white hover:bg-danger-ink; }
+  .btn-gold { @apply btn bg-gold text-forest-deep hover:bg-[#B8893D]; }
+  .btn-icon { @apply inline-flex h-10 w-10 items-center justify-center rounded-[10px] text-muted transition hover:bg-forest-50 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest disabled:opacity-50; }
+  /* Back-compat aliases used by older markup */
+  .btn-outline { @apply btn-secondary; }
+  .btn-ghost { @apply btn bg-transparent text-muted hover:bg-forest-50 hover:text-ink; }
+  .btn-accent { @apply btn-primary; }
+
+  /* Forms */
+  .input { @apply min-h-[44px] w-full rounded-[10px] border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 transition focus:border-forest focus:outline-none focus:ring-4 focus:ring-forest/10 aria-[invalid=true]:border-danger; }
+  .label { @apply mb-1.5 block text-sm font-medium text-ink; }
+  .field-error { @apply mt-1 text-xs font-medium text-danger-ink; }
+
+  /* Misc */
+  .badge { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-semibold; }
+  .skeleton { @apply animate-pulse rounded-lg bg-line/80; }
+  .chip { @apply inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-[10px] border px-3.5 text-sm font-medium transition; }
 }
 
+/* Photo zoom on card hover */
+.zoom-img img { transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.zoom-img:hover img { transform: scale(1.045); }
+
 /* Leaflet */
-.leaflet-container { font-family: inherit; z-index: 0; }
-.leaflet-popup-content-wrapper { border-radius: 12px; }
-.leaflet-popup-content { margin: 12px 14px; }
+.leaflet-container { font-family: inherit; z-index: 0; background: #e3ebe4; }
+.leaflet-tile-pane { filter: saturate(0.72) contrast(0.97); }
+.leaflet-popup-content-wrapper { border-radius: 12px; box-shadow: 0 8px 30px rgba(16,59,48,.16); }
+.leaflet-popup-content { margin: 12px 14px; font-family: 'DM Sans', sans-serif; }
+.leaflet-bar a { color: #202923 !important; }
+.leaflet-control-attribution { font-size: 10px; }
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
